@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026：人形机器人元年 | 数据新闻</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            overflow-x: hidden;
+            background: #0a0a0a;
+            color: #fff;
+        }
+
+        /* 章节容器 */
+        .section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+            position: relative;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 1s ease;
+        }
+
+        .section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 标题页 */
+        .hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            margin-bottom: 20px;
+            font-weight: 900;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .hero .subtitle {
+            font-size: clamp(1rem, 3vw, 1.5rem);
+            opacity: 0.9;
+        }
+
+        .hero .scroll-hint {
+            position: absolute;
+            bottom: 40px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* 内容容器 */
+        .content {
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        .section-title {
+            font-size: clamp(2rem, 5vw, 3rem);
+            margin-bottom: 40px;
+            text-align: center;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* 数字卡片 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin: 40px 0;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.3);
+        }
+
+        .stat-number {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 900;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 1.1rem;
+            opacity: 0.8;
+        }
+
+        /* 时间轴 */
+        .timeline {
+            position: relative;
+            padding: 40px 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, #667eea, #764ba2);
+        }
+
+        .timeline-item {
+            display: flex;
+            margin-bottom: 60px;
+            position: relative;
+        }
+
+        .timeline-item:nth-child(odd) {
+            flex-direction: row-reverse;
+        }
+
+        .timeline-content {
+            width: 45%;
+            background: rgba(255,255,255,0.05);
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .timeline-date {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 20px;
+            background: #667eea;
+            border-radius: 50%;
+            border: 4px solid #0a0a0a;
+        }
+
+        /* 图表容器 */
+        .chart-container {
+            background: rgba(255,255,255,0.05);
+            padding: 40px;
+            border-radius: 20px;
+            margin: 40px 0;
+        }
+
+        .bar-chart {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            height: 300px;
+            gap: 20px;
+        }
+
+        .bar {
+            flex: 1;
+            background: linear-gradient(180deg, #667eea, #764ba2);
+            border-radius: 10px 10px 0 0;
+            position: relative;
+            transition: all 0.5s ease;
+            cursor: pointer;
+        }
+
+        .bar:hover {
+            opacity: 0.8;
+            transform: translateY(-10px);
+        }
+
+        .bar-label {
+            position: absolute;
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            white-space: nowrap;
+            font-size: 0.9rem;
+        }
+
+        .bar-value {
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        /* 引用块 */
+        .quote {
+            background: rgba(102, 126, 234, 0.1);
+            border-left: 5px solid #667eea;
+            padding: 30px;
+            margin: 40px 0;
+            font-size: 1.3rem;
+            font-style: italic;
+            border-radius: 10px;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .timeline::before {
+                left: 20px;
+            }
+            
+            .timeline-item {
+                flex-direction: column !important;
+            }
+            
+            .timeline-content {
+                width: 100%;
+                margin-left: 40px;
+            }
+            
+            .timeline-dot {
+                left: 20px;
+            }
+        }
+
+        /* 页脚 */
+        .footer {
+            text-align: center;
+            padding: 60px 20px;
+            background: rgba(0,0,0,0.5);
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 标题页 -->
+    <section class="section hero visible">
+        <h1>2026：人形机器人元年</h1>
+        <p class="subtitle">特斯拉Optimus量产，中国追赶，万亿市场爆发前夜</p>
+        <div class="scroll-hint">↓ 向下滚动探索 ↓</div>
+    </section>
+
+    <!-- 第一章：市场规模 -->
+    <section class="section">
+        <div class="content">
+            <h2 class="section-title">📊 万亿市场即将引爆</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-number" data-target="38">0</span>
+                    <div class="stat-label">2030年全球市场规模<br>（十亿美元）</div>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number" data-target="156">0</span>
+                    <div class="stat-label">2026年中国企业数量<br>（家）</div>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number" data-target="68.2">0</span>
+                    <div class="stat-label">年复合增长率<br>（%）</div>
+                </div>
+            </div>
+            <div class="quote">
+                "人形机器人将比汽车产业大得多，可能超过所有制造业的总和。" <br>
+                —— 埃隆·马斯克，2024年股东大会
+            </div>
+        </div>
+    </section>
+
+    <!-- 第二章：技术突破 -->
+    <section class="section">
+        <div class="content">
+            <h2 class="section-title">🚀 关键技术的代际跃迁</h2>
+            <div class="chart-container">
+                <div class="bar-chart">
+                    <div class="bar" style="height: 40%;">
+                        <span class="bar-value">2021</span>
+                        <span class="bar-label">关节灵活度</span>
+                    </div>
+                    <div class="bar" style="height: 65%;">
+                        <span class="bar-value">2023</span>
+                        <span class="bar-label">AI感知能力</span>
+                    </div>
+                    <div class="bar" style="height: 85%;">
+                        <span class="bar-value">2025</span>
+                        <span class="bar-label">能源效率</span>
+                    </div>
+                    <div class="bar" style="height: 95%;">
+                        <span class="bar-value">2026</span>
+                        <span class="bar-label">量产成熟度</span>
+                    </div>
+                </div>
+            </div>
+            <p style="text-align: center; margin-top: 60px; font-size: 1.1rem; line-height: 1.8;">
+                <strong>三大突破</strong>：具身智能算法突破、灵巧手精细操作达人类80%水平、行走稳定性可应对复杂地形
+            </p>
+        </div>
+    </section>
+
+    <!-- 第三章：发展时间轴 -->
+    <section class="section">
+        <div class="content">
+            <h2 class="section-title">⏱️ 产业化进程加速</h2>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-date">2023年</div>
+                        <h3>实验室走向市场</h3>
+                        <p>特斯拉Optimus二代亮相，步行速度提升30%，成本降至2万美元目标</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-date">2024年</div>
+                        <h3>中国军团崛起</h3>
+                        <p>优必选、小米、傅利叶等超30家企业发布产品，追平国际5年技术差距</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-date">2025年</div>
+                        <h3>应用场景落地</h3>
+                        <p>工厂、仓储、养老等垂直领域开始试点部署，累计交付超5000台</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-date">2026年</div>
+                        <h3>量产元年</h3>
+                        <p>特斯拉德州工厂年产能10万台，价格降至1.5万美元，家用市场启动</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 第四章：应用场景 -->
+    <section class="section">
+        <div class="content">
+            <h2 class="section-title">🏭 五大应用场景率先爆发</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-number">35%</span>
+                    <div class="stat-label">制造业<br>重复性工作替代</div>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">28%</span>
+                    <div class="stat-label">物流仓储<br>搬运分拣自动化</div>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">18%</span>
+                    <div class="stat-label">养老陪护<br>日本市场先行</div>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">12%</span>
+                    <div class="stat-label">商业服务<br>餐厅、酒店前台</div>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">7%</span>
+                    <div class="stat-label">家庭助理<br>高端用户尝鲜</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 第五章：挑战与展望 -->
+    <section class="section">
+        <div class="content">
+            <h2 class="section-title">🔮 通往未来的三道门槛</h2>
+            <div class="chart-container">
+                <h3 style="margin-bottom: 30px; font-size: 1.5rem;">成本下降路径</h3>
+                <div style="display: flex; justify-content: space-between; align-items: flex-end; height: 200px;">
+                    <div style="text-align: center; flex: 1;">
+                        <div style="height: 180px; background: linear-gradient(180deg, #ff6b6b, #ee5a6f); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: bold;">
+                            $20万
+                        </div>
+                        <div style="margin-top: 15px;">2023年</div>
+                    </div>
+                    <div style="text-align: center; flex: 1; margin: 0 20px;">
+                        <div style="height: 120px; background: linear-gradient(180deg, #feca57, #ff9ff3); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: bold;">
+                            $5万
+                        </div>
+                        <div style="margin-top: 15px;">2025年</div>
+                    </div>
+                    <div style="text-align: center; flex: 1;">
+                        <div style="height: 60px; background: linear-gradient(180deg, #48dbfb, #0abde3); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: bold;">
+                            $1.5万
+                        </div>
+                        <div style="margin-top: 15px;">2026年</div>
+                    </div>
+                </div>
+            </div>
+            <div style="margin-top: 60px; line-height: 2;">
+                <p style="font-size: 1.2rem; margin-bottom: 20px;"><strong>三大挑战：</strong></p>
+                <p>🔸 <strong>技术</strong>：电池续航仍不足8小时，复杂决策能力需提升</p>
+                <p>🔸 <strong>成本</strong>：核心零部件依赖进口，规模化降本需3-5年</p>
+                <p>🔸 <strong>伦理</strong>：就业替代、安全规范、数据隐私亟需立法</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 结尾 -->
+    <section class="section hero">
+        <div style="max-width: 800px; text-align: center;">
+            <h2 style="font-size: 2.5rem; margin-bottom: 30px;">未来已来</h2>
+            <p style="font-size: 1.3rem; line-height: 1.8;">
+                2026年，人形机器人将从科幻走入现实。<br>
+                这不仅是技术的胜利，更是人类文明的新篇章。<br><br>
+                当Optimus第一次走进你家，帮你洗碗倒垃圾时，<br>
+                记得今天，这个万亿产业的起点。
+            </p>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <div class="footer">
+        <p>数据来源：国际机器人联合会(IFR)、高盛研究报告、企业公开信息</p>
+        <p>制作：AI数据新闻实验室 | 2026年6月</p>
+    </div>
+
+    <script>
+        // 滚动动画
+        function checkScroll() {
+            const sections = document.querySelectorAll('.section:not(.visible)');
+            sections.forEach(section => {
+                const rect = section.getBoundingClientRect();
+                if (rect.top < window.innerHeight * 0.75) {
+                    section.classList.add('visible');
+                }
+            });
+        }
+
+        // 数字动画
+        function animateNumbers() {
+            const numbers = document.querySelectorAll('.stat-number[data-target]');
+            numbers.forEach(num => {
+                const target = parseFloat(num.dataset.target);
+                const duration = 2000;
+                const step = target / (duration / 16);
+                let current = 0;
+                
+                const timer = setInterval(() => {
+                    current += step;
+                    if (current >= target) {
+                        num.textContent = target.toFixed(target % 1 === 0 ? 0 : 1);
+                        clearInterval(timer);
+                    } else {
+                        num.textContent = current.toFixed(target % 1 === 0 ? 0 : 1);
+                    }
+                }, 16);
+            });
+        }
+
+        // 监听滚动
+        window.addEventListener('scroll', checkScroll);
+        window.addEventListener('load', () => {
+            checkScroll();
+            setTimeout(animateNumbers, 500);
+        });
+    </script>
+
+</body>
+</html>
